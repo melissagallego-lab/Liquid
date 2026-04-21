@@ -1,0 +1,234 @@
+{% comment %}
+Copyright (C) 2008  Coupa Software Incorporated http://www.coupa.com
+
+For a guide on how to customize your PO, please visit
+http://support.coupa.com/entries/16508.
+
+NOTE: CSS has to be inlined for most email clients to work.
+{% endcomment %}
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+</head>
+<body style="font-size: 10pt; font-family: arial, helvetica, sans-serif;">
+  {% comment %} Email-specific styling is below. {% endcomment %} 
+  {% if email.note %}
+    <pre style="font-family: Helvetica, sans-serif; font-size: 10pt; width: 95%;">{{ email.note }}</pre>
+  {% endif %}
+
+  {% if email.supplier_attachments_link %}
+    <p><span style="font-weight: bold;">Note:</span>
+       This PO has additional file attachments.  To view them online, <a href="{{ email.supplier_attachments_link }}">please click here</a>.
+    </p>
+  {% endif %}
+
+  {% if email.note or email.supplier_attachments_link %}
+    <hr/>
+  {% endif %}
+  
+  {% comment %} PO DATA STARTS FROM HERE {% endcomment %}
+  <div id="header" style="overflow: auto; width: 95%;">
+    <div id="logo_image" style="float: left; width: 45%;">
+      {% if coa_logo_url %}
+        <img src="{{ coa_logo_url }}"height="70px" width="160px" alt="" />
+      {% else %}
+      {% if company_logo_url %}
+        <img src="{{ company_logo_url }}" alt="" />
+      {% else %}
+        <img src="{{ coupa_logo_url }}" alt="" />
+      {% endif %}
+      {% endif %}
+    </div>
+    <div style="float: left; width: 54%;">
+      <h2 style="margin-top: 0;">{% if company_name %} {{ company_name }} {% endif %} <br />N.I.T. {{ purchase_order.custom_nit }} <br />ORDEN DE COMPRA</h2>
+    </div>
+  </div>
+  
+  <div style="overflow: auto; width: 95%;">
+    <div id="supplier_info" style="float: left; width: 40%;">
+      <div style="font-weight: bold; font-size: 11pt;">{{ supplier.name }}</div>
+      {% if supplier.custom_nit %}
+        <div>N.I.T. {{ supplier.custom_nit }}</div>
+        {% endif %}
+      {% if supplier.primary_address %}
+        <div>{{ supplier.primary_address.street1 }}</div>
+        {% if supplier.primary_address.street2 %}<div>{{ supplier.primary_address.street2 }}</div>{% endif %}
+        <div>{% if supplier.primary_address.city %} {{ supplier.primary_address.city }}, {% endif %} {{ supplier.primary_address.state }} </div>
+        {% if bill_to_address.country.name != supplier.primary_address.country.name and ship_to_address.country.name != supplier.primary_address.country.name %}
+          {% assign countries_are_different = true %}
+          <div>{{ supplier.primary_address.country.name }}</div>
+        {% else %}
+          {% assign countries_are_different = false %}
+        {% endif %}
+      {% endif %}
+      {% if supplier.primary_contact %}
+        {% if supplier.primary_contact.fullname %}<div>Atte: {{ supplier.primary_contact.fullname }}</div>{% endif %}
+        {% if supplier.primary_contact.email %}<div>{{ supplier.primary_contact.email }}</div>{% endif %}
+        {% if supplier.primary_contact.phone_work %}<div>Teléfono: {{ supplier.primary_contact.phone_work }}</div>{% endif %}
+        {% if supplier.primary_contact.phone_mobile %}<div>Celular: {{ supplier.primary_contact.phone_mobile }}</div>{% endif %}
+      {% endif %}
+    </div>
+    <div id="po_info">
+      <dl style="margin: 0; float: left; width: 54%;">
+        <dt style="clear: left; float: left; width: 150px;">Número de Orden</dt><dd style="font-weight: bold;">{{ purchase_order.po_number }}&nbsp;</dd>
+        <dt style="clear: left; float: left; width: 150px;">No de Instrumento</dt><dd style="font-weight: bold;">{{ purchase_order.contract.number }}&nbsp;</dd>
+ 	<dt style="clear: left; float: left; width: 150px;">Instrumento agregación</dt><dd style="font-weight: bold;">{{ purchase_order.custom_agregacion_demanda}}&nbsp;</dd>
+        <dt style="clear: left; float: left; width: 150px;">Fecha de Emisión</dt><dd style="font-weight: bold;">{{ purchase_order.created_date | date: "%d/%m/%y" }}&nbsp;</dd>
+		<dt style="clear: left; float: left; width: 150px;">Fecha de Vencimiento</dt><dd style="font-weight: bold;">{{ purchase_order.custom_contract_expiration_date | date: "%d/%m/%y" }}&nbsp;</dd> 
+        <dt style="clear: left; float: left; width: 150px;">Comprador</dt><dd style="font-weight: bold;">{{ purchase_order.requester.fullname }}&nbsp;</dd>
+	<dt style="clear: left; float: left; width: 150px;">Ordenador del gasto</dt><dd style="font-weight: bold;">
+	{% assign ordenador = purchase_order.requester.fullname %}
+		{% for aprobador in purchase_order.requisition.approvals %}
+		          {% if (aprobador.approver.fullname contains 'SIIF') or (aprobador.approver.fullname contains 'Administra') or (aprobador.approver.fullname contains 'Valida') or (aprobador.approver.fullname contains 'items')  or (aprobador.approver.email contains 'cce@colombiacompra') or (aprobador.approver.fullname contains 'PIF 4Coupa')%} 
+				{% assign nohacenada=true  %}
+                          {% else %}
+				{% assign ordenador=aprobador.approver.fullname  %}
+                          {% endif %}   
+              	{% endfor %}	
+          
+		{{ ordenador }} 
+
+        &nbsp;</dd>    
+
+        <dt style="clear: left; float: left; width: 150px;">Supervisor</dt><dd style="font-weight: bold;">{{ purchase_order.custom_supervisor_1 }}&nbsp;</dd>
+        <dt style="clear: left; float: left; width: 150px;">Teléfono</dt><dd style="font-weight: bold;">{{ purchase_order.custom_telefono_supervisor }}&nbsp;</dd>
+	<dt style="clear: left; float: left; width: 150px;">Detalle de Entrega</dt><dd style="font-weight: bold;">{{ purchase_order.custom_especificaciones}}&nbsp;</dd>
+	<dt style="clear: left; float: left; width: 150px;">Gravámenes adicionales</dt><dd style="font-weight: bold;">{{ purchase_order.custom_gravamenes }}&nbsp;</dd>
+	<dt style="clear: left; float: left; width: 150px;">Justificación</dt><dd style="font-weight: bold;">{{ purchase_order.custom_justificacion }}&nbsp;</dd>
+	</dl>
+    </div>
+  </div>
+
+  <div id="addresses" style="overflow: auto; width: 95%;">
+    <div style="float: left; width: 40%;">
+      <fieldset style="border: 2px solid gray; padding: 0em 1em; height: 9.5em; width: 15em;">
+        <legend style="font-weight: bold; font-size: 12pt;">Enviar a</legend>
+        {% if company_name %}<div>{{ company_name }}</div>{% endif %}
+        <div>{{ ship_to_address.street1 }}</div>
+        {% if ship_to_address.street2 %}<div>{{ ship_to_address.street2 }}</div>{% endif %}
+        <div>{% if ship_to_address.city %} {{ ship_to_address.city }} {% endif %} {{ ship_to_address.state }}</div>
+        {% comment %} we don't want to display the country if all them are the same {% endcomment %}
+        {% if countries_are_different %}<div>{{ ship_to_address.country.name }}</div>{% endif %}
+        {% if purchase_order.ship_to_attention %}
+          <div>Atte: {{ purchase_order.ship_to_attention}}</div>
+        {% else if ship_to_address.attention %}
+          <div>Atte: {{ ship_to_address.attention }}</div>
+        {% endif %}
+      </fieldset>
+    </div>
+    <div>
+      <fieldset style="border: 2px solid gray; padding: 0em 1em; height: 9.5em; width: 15em;">
+        <legend style="font-weight: bold; font-size: 12pt;">Facturar a</legend>
+        {% if purchase_order.pcard %}
+          <div>P-Card</div>
+          <div><label>Name:</label> {{ purchase_order.pcard.name }} </div>
+          <div><label>Card #:</label> {{ purchase_order.pcard.number }} </div>
+          <div><label>Exp:</label> {{ purchase_order.pcard.expiry }} </div>
+          {% if purchase_order.pcard.cvv %}<div><label>CVV:</label> {{ purchase_order.pcard.cvv }} </div>{% endif %}
+        {% else %}
+          {% if company_name %}<div>{{ company_name }}</div>{% endif %}
+          <div>{{ bill_to_address.street1 }}</div>
+          {% if bill_to_address.street2 %}<div>{{ bill_to_address.street2 }}</div>{% endif %}
+          <div>{% if bill_to_address.city %} {{ bill_to_address.city }}, {% endif %} {{ bill_to_address.state }} </div>
+          {% comment %} we don't want to display the country if all them are the same, but supplier address should be ignored if it's blank {% endcomment %}
+          {% if countries_are_different %}<div>{{ bill_to_address.country.name }}</div>{% endif %}
+          <div>Atte: {{ purchase_order.bill_to_name }}</div>
+          {% if supplier.account_number %}<div>Cuenta: #{{ supplier.account_number }}</div>{% endif %}
+        {% endif %}
+      </fieldset>
+    </div>
+  </div>  
+
+  <div id="purchase_order_attachments">
+    <ul style="text-indent: -2em; list-style: none; padding-left: 2em; margin-left: 0; width: 90%;">
+      {% for attachment in purchase_order.attachments %}
+        {% case attachment.type %}
+        {% when 'text' %}<li>Note: {{ attachment.text }}</li>
+        {% when 'url' %}<li><a href="{{ attachment.url }}">{{ attachment.url }}</a></li>
+        {% endcase %}
+      {% endfor %}
+    </ul>
+  </div>    
+
+  <table id="order_lines" style="font-size: 10pt; border-color: black; border-collapse: collapse; font-family: arial, helvetica, sans-serif; border-width: 2px 0 1px 0; border-style: solid; width: 90%;">
+    <thead>
+      <th style="font-weight: bold; border-bottom: 2px solid black;">Línea</th>
+      <th style="font-weight: bold; border-bottom: 2px solid black;">Presupuesto</th>	
+      <th style="font-weight: bold; border-bottom: 2px solid black;">Descripción</th>
+      <th style="font-weight: bold; border-bottom: 2px solid black;">Cant.</th>
+      <th style="font-weight: bold; border-bottom: 2px solid black;">Unidad</th>
+      <th style="font-weight: bold; border-bottom: 2px solid black;">Precio</th>
+      <th style="font-weight: bold; border-bottom: 2px solid black;">Total</th>
+    </thead>
+     {% for line in purchase_order.order_lines %}
+     <tr>	
+	<td style="text-align: center; vertical-align: top; width: 5%;">{{ line.line_num }}</td>
+	<td style="text-align: center; vertical-align: top; width: 10%;"> 
+		{% assign one_account = true %}		
+		{% for ac in line.account_allocations %}
+			{% assign one_account = false %} 
+			{% assign budget_string = ac.account.segment_1 %}  
+			{{ budget_string | strip | remove: " " | replace: " ", "" | truncate: 3, "" }} {{ ac.account.segment_2}}<br/>
+		{% endfor %}
+	
+		{% if one_account %}
+			{% assign budget_string = line.account.segment_1 %}
+			{{ budget_string | strip | remove: " " | replace: " ", "" | truncate: 3, "" }} {{ line.account.segment_2}}<br/>
+		{% endif %}
+	
+	</td>
+        <td style="text-align: left; vertical-align: top; width: 60%;">
+          {{ line.description }}
+          {% if line.supplier_part_number or line.need_by_date %}
+            <div style="overflow: auto; width: 95%;">
+              <div style="text-indent: 1em; float: left;">{{line.supplier_part_number }}</div>
+              <div style="margin-right: 2em; float: right;">{{ line.need_by_date | date: "%m/%d/%Y" }}</div>
+            </div>
+          {% endif %}
+          {% if line.asset_tags.size > 0 %}
+              <div style="clear: left; margin: 0; padding-top: 3px; padding-left: 10em;">
+                <label style="margin-left: -9em; width: 9em; float: left;">Asset Tags</label>
+                {{ line.asset_tags | join: ", " }}
+              </div>
+          {% endif %}
+          {% if line.form_response %}
+            {% for fr in line.form_response %}
+              <div style="clear: left; margin: 0; padding-top: 3px; height: 1%; padding-left: 10em; vertical-align: middle;">
+                <label style="margin-left: -9em; width: 9em; float: left;">{{ fr.question }}</label>{{ fr.answer }}
+              </div>
+            {% endfor %}
+          {% endif %}
+          <ul style="text-indent: -2em; list-style: none; padding-left: 2em; margin-left: 1em;">
+            {% for attachment in line.attachments %}
+              {% case attachment.type %}
+              {% when 'text' %}<li>Note: {{ attachment.text }}</li>
+              {% when 'url' %}<li><a href="{{ attachment.url }}">{{ attachment.url }}</a></li>
+              {% endcase %}
+            {% endfor %}
+          </ul>
+        </td>
+        <td style="text-align: center; vertical-align: top;">{{ line.quantity }}</td>
+        <td style="text-align: center; vertical-align: top;">{{ line.uom.name }}</td>
+        <td style="text-align: center; vertical-align: top;">{{ line.price }}</td>
+        <td style="text-align: center; vertical-align: top;">{{ line.total }}</td>	
+    </tr>
+    {% endfor %}
+  </table>
+
+
+  <div id="purchase_order_total" style="width: 90%; text-align: right;">
+    <div style="padding-left: 3em; display: inline;">
+      <b style="font-weight: bold; font-size: 12pt;">{{ purchase_order.total }}</b> {{ purchase_order.currency.code }}
+    </div>
+  </div>
+
+  <div id="purchase_order_boiler_plate" style="bottom: 0; font-size: 7pt; margin-top: 4em; width: 90%;">{{ purchase_order.boiler_plate }}</div>
+
+  {% comment %} PO DATA END HERE {% endcomment %}
+
+  {% comment %} This lets us know when email was opened {% endcomment %}
+  {% if email.open_checker_link %}
+    <img src="{{ email.open_checker_link }}" />
+  {% endif %}
+</body>
+</html>
